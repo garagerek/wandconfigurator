@@ -86,14 +86,14 @@ a{color:inherit;text-decoration:none}
 <script>
 /* Garagerek.nl configurator op een eigen (sub)domein, met de kop en voet van garagerek.nl.
    Haalt steeds de laatst gepubliceerde configurator op; dit bestand hoeft dus nooit te worden bijgewerkt.
-   Soort volgt uit het adres: buscamper.… → buscamper, camper.… → camper, wand.… → wandsysteem (of ?soort=bus|camper|wand).
-   Direct bestellen: de klant gaat naar www.garagerek.nl/bestellen, die de afrekenpagina van de webshop opent. */
+   Soort volgt uit het adres: wand… (wandconfigurator.garagerek.nl) → wandsysteem, camper… → camper, anders → buscamper (of ?soort=bus|camper|wand).
+   Direct bestellen: de klant gaat via www.garagerek.nl/_functions/bestel meteen naar de afrekenpagina van de webshop. */
 (function () {
   var SCRIPT = 'https://script.google.com/macros/s/AKfycbx-Pgxt-q_O_9jgBCzmEU_ipLw9PNUi-_c8d_kbeQm-xPlKU3omsOy9iiSCQakiY3TT/exec';
-  var BESTELPAGINA = 'https://www.garagerek.nl/bestellen';
+  var BESTELPAGINA = 'https://www.garagerek.nl/_functions/bestel';   // maakt direct de afrekenpagina (Wix-backend http-functions.js)
   var q = (location.search.match(/[?&]soort=(bus|camper|wand)\b/) || [])[1];
   var h = location.hostname.split('.')[0];
-  var SOORT = q || (h === 'camper' ? 'camper' : /^wand/.test(h) ? 'wand' : 'bus');
+  var SOORT = q || (/^wand/.test(h) ? 'wand' : /^camper/.test(h) ? 'camper' : 'bus');   // wand…, camper…, anders (buscamper…) de buscamper
   var kc = (location.search.match(/[?&]kc=(KC-[A-Z0-9]{4,8})\b/i) || [])[1];
   document.title = (SOORT === 'wand' ? 'Wandsysteem' : SOORT === 'camper' ? 'Camper' : 'Buscamper') + ' configurator · Garagerek.nl';
   var on = document.querySelector('#nav [data-s="' + SOORT + '"]'); if (on) on.className = 'on';
@@ -106,7 +106,7 @@ a{color:inherit;text-decoration:none}
     var d = e.data; if (!f || e.source !== f.contentWindow || !d || typeof d !== 'object') return;
     if (d.type === 'garagerek:bestel' && /^KC-[A-Z0-9]{4,8}$/i.test(String(d.code || ''))) {
       var taal = /^(nl|en|de|fr)$/.test(String(d.taal || '')) ? '&taal=' + d.taal : '';
-      setTimeout(function () { location.href = BESTELPAGINA + '?code=' + encodeURIComponent(d.code) + taal; }, 600);
+      location.href = BESTELPAGINA + '?code=' + encodeURIComponent(d.code) + taal;   // de configuratie is al bewaard
     }
   });
   fetch(SCRIPT + '?pagina=' + SOORT + '&t=' + Date.now())
